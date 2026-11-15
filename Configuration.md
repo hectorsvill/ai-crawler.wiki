@@ -1,6 +1,6 @@
 # Configuration
 
-Moved from `docs/configuration.md` and updated against `main` at `d781373`.
+Moved from `docs/configuration.md` and updated against `main` at `e81ddcb`.
 
 All LLM-crawler settings live in `default_config.yaml`. Override any value by:
 
@@ -26,6 +26,18 @@ ollama:
   timeout: 180
   max_retries: 3
 
+# ── API providers (optional; default remains local Ollama) ───────────────────
+
+llm:
+  # ollama | gemini | anthropic | openai | deepseek   (env: CRAWLER_LLM__PROVIDER)
+  provider: "ollama"
+  # Empty = provider default (gemini-3.5-flash-lite, claude-haiku-4-5, gpt-4.1-mini, deepseek-chat)
+  model: null
+  timeout: 120
+  max_retries: 3
+  prices: {}    # optional {model: {input: $/1M, output: $/1M}} for cost_usd
+  # API keys: env vars only, or ~/.config/ai-crawler/env (chmod 600). Never put keys in YAML.
+
 # ── Crawl behaviour ─────────────────────────────────────────────────────────
 
 crawl:
@@ -44,7 +56,7 @@ crawl:
   domain_denylist: []       # takes precedence over the allowlist if both match
   use_playwright_for: []    # force JS rendering; otherwise auto-upgrade if static < 500 chars
 
-  # Declared in YAML and config.py, but not read by the crawl engine as of d781373.
+  # Declared in YAML and config.py, but not read by the crawl engine as of e81ddcb.
   # Do not expect these to change behaviour until they are wired up.
   sitemap_enabled: true
   sitemap_max_urls: 10000
@@ -82,6 +94,10 @@ export CRAWLER_CRAWL__MAX_DEPTH=3
 export CRAWLER_CRAWL__RATE_LIMIT_PER_DOMAIN=1
 export CRAWLER_STORAGE__DB_PATH="/data/crawl.db"
 export CRAWLER_WORKFLOW__DEFAULT="simple"
+
+# API provider (keys stay in GEMINI_API_KEY etc., not in these overrides)
+export CRAWLER_LLM__PROVIDER="gemini"
+export CRAWLER_LLM__MODEL="gemini-3.5-flash-lite"
 ```
 
 ## Model recommendations
@@ -97,7 +113,7 @@ export CRAWLER_WORKFLOW__DEFAULT="simple"
 | `phi4-mini` | navigator | Fast on CPU |
 | `deepseek-r1:8b` | extractor | Better reasoning for ambiguous schemas |
 
-These are Ollama tags. Cloud providers are not available on `main`; see [LLM Providers](LLM-Providers).
+These are Ollama tags. API providers (`gemini`, `anthropic`, `openai`, `deepseek`) use the defaults and live lists documented on [LLM Providers](LLM-Providers). The Gemini default is `gemini-3.5-flash-lite`; `gemini-2.5-flash-lite` is retired and can 404 even if a list still shows it.
 
 ## Per-run CLI overrides
 

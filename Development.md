@@ -1,6 +1,6 @@
 # Development
 
-Moved from `docs/development.md` and updated against `main` at `d781373`.
+Moved from `docs/development.md` and updated against `main` at `e81ddcb`.
 
 ## Project layout
 
@@ -15,7 +15,10 @@ ai-crawler/
 ├── pytest.ini
 │
 ├── llm/
-│   └── client.py           OllamaClient + LLMClient (Ollama only on main)
+│   ├── client.py           ChatClient (alias OllamaClient) + LLMClient
+│   ├── providers.py        ollama, gemini, anthropic, openai, deepseek
+│   ├── models.py           live model lists and -m validation
+│   └── usage.py            llm_usage table
 │
 ├── crawler/
 │   ├── engine.py           CrawlEngine — aiohttp + Playwright + crawl4ai
@@ -61,7 +64,7 @@ Human documentation now lives in this wiki. A follow-up PR on the repo will dele
 
 ## Tests
 
-See [Testing](Testing) for the full table (177 tests on `d781373`) and how to run them.
+See [Testing](Testing) for the full table (255 collected tests on `e81ddcb`) and how to run them.
 
 ## Adding a new workflow
 

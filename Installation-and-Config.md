@@ -27,7 +27,7 @@ curl -sSL https://bootstrap.pypa.io/get-pip.py | .venv/bin/python
 .venv/bin/pip install -r requirements.txt
 ```
 
-`doctor` exits 0 when the radar crawler is usable (`radar_ready`). Check `llm_crawl_ready` before running `crawl` or `research`.
+`doctor` exits 0 when the radar crawler is usable (`radar_ready`). Check `llm_crawl_ready` and `providers` before running `crawl` or `research`. `llm_crawl_ready` is true when the active provider is ready (Ollama reachable with its models, or the provider's API key set). Doctor reports key names only, never values.
 
 ## Ollama models (LLM crawler)
 
@@ -68,6 +68,8 @@ Radar has its own knobs, not the YAML tree:
 - `CRAWLER_RADAR_DB` — SQLite path (default `data/crawler.db`)
 - `CRAWLER_RADAR_UA` — User-Agent override
 - `--db`, `--user-agent`, and the other `radar crawl` flags
+
+API-provider keys (`GEMINI_API_KEY` or `GOOGLE_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`) stay in the environment or in `~/.config/ai-crawler/env`. Do not put keys in YAML. Select a provider with `CRAWLER_LLM__PROVIDER` or `--provider` / `-P`. See [LLM Providers](LLM-Providers).
 
 ## Two databases
 

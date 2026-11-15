@@ -38,6 +38,8 @@ Older docs said the LLM crawler “fails open” without contrasting it with rad
 - Global concurrency 2 (flag `--concurrency`, max 8)
 - 3 MB response cap
 - Hard `--max-pages` budget (robots.txt fetches are not counted)
+- `Crawl-delay` from robots.txt is honoured; if it is above 30 seconds, radar makes only one request to that domain per run
+- Seeds may set `feed_only: true` to store feed entries without fetching article pages (used when a site's `Crawl-delay` is too large to follow articles politely)
 
 **LLM crawler** (from `default_config.yaml`):
 

@@ -1,6 +1,6 @@
 # Architecture
 
-Moved from `docs/architecture.md` and updated against `main` at `d781373`.
+Moved from `docs/architecture.md` and updated against `main` at `e81ddcb`.
 
 ai-crawler is two pipelines that share a repository and little else:
 
@@ -69,16 +69,18 @@ CLI entry point (Typer). Commands: `crawl`, `resume`, `list-sessions`, `export`,
 
 Pydantic models for the configuration tree. `Settings()` / `load_config()` deep-merges `default_config.yaml` with an optional user YAML, then applies `CRAWLER_*` environment variable overrides.
 
-Sub-models: `OllamaConfig`, `CrawlConfig`, `StorageConfig`, `WorkflowConfig`. Shipped model names and timeout come from the YAML, not from the looser fallbacks on the Pydantic class. See [Configuration](Configuration).
+Sub-models: `OllamaConfig`, `LLMConfig`, `CrawlConfig`, `StorageConfig`, `WorkflowConfig`. Shipped model names and timeout come from the YAML, not from the looser fallbacks on the Pydantic class. See [Configuration](Configuration).
 
-### `llm/client.py`
+### `llm/`
 
-On current `main` this is Ollama only. See [LLM Providers](LLM-Providers).
+On current `main` the LLM layer is a provider abstraction. See [LLM Providers](LLM-Providers).
 
-- **`OllamaClient`** — `raw_call()` does the HTTP round-trip with exponential-backoff retries and model fallback. `structured_call()` injects the Pydantic schema into the system prompt, calls `raw_call()`, strips markdown fences, and validates the JSON.
-- **`LLMClient`** — high-level façade used in scripts and tests: `generate()`, `generate_json(response_model=...)`, `check_health()`, `count_tokens()`, `chunk_text()`.
+- **`llm/providers.py`** — one class per provider (`ollama`, `gemini`, `anthropic`, `openai`, `deepseek`) over plain HTTP.
+- **`llm/client.py`** — `ChatClient` (still importable as `OllamaClient`) delegates to a provider; `LLMClient` remains the high-level façade (`generate()`, `generate_json()`, `check_health()`, `count_tokens()`, `chunk_text()`). `make_llm_client()` and `resolve_models()` wire workflows and agents.
+- **`llm/models.py`** — live model lists (cached ~10 min) and `-m` validation.
+- **`llm/usage.py`** — persistent `llm_usage` table in the sessions database.
 
-A module-level `token_usage` singleton accumulates prompt/completion tokens for the human summary. It is not written to a usage table on `main`.
+A module-level `token_usage` singleton still accumulates prompt/completion tokens for the human summary; each call is also recorded in `llm_usage`.
 
 ### `crawler/engine.py`
 

@@ -1,6 +1,6 @@
 # Usage
 
-Moved from `docs/usage.md` and updated against `main` at `d781373`. For flags, exit codes, `--json`, `--dry-run`, and `doctor`, see [CLI Reference](CLI-Reference). For setup, see [Installation & Config](Installation-and-Config).
+Moved from `docs/usage.md` and updated against `main` at `e81ddcb`. For flags, exit codes, `--json`, `--dry-run`, and `doctor`, see [CLI Reference](CLI-Reference). For setup, see [Installation & Config](Installation-and-Config).
 
 ## 1. Quick start
 
@@ -12,11 +12,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium
 pip install pytest pytest-asyncio
-pytest tests/ -q            # 177 tests on d781373; no Ollama or network needed
+pytest tests/ -q            # 255 collected tests on e81ddcb; no Ollama, network, or API keys needed
 python main.py doctor --json
 ```
 
-Pull the shipped Ollama models only if you will use the LLM crawler: `qwen3:8b`, `qwen2.5:7b`, and `llama3.2:3b`. See [Installation & Config](Installation-and-Config).
+For a local Ollama crawl, pull the shipped models: `qwen3:8b`, `qwen2.5:7b`, and `llama3.2:3b`. For Gemini, Claude, ChatGPT, or DeepSeek, set the provider's API key instead. See [Installation & Config](Installation-and-Config) and [LLM Providers](LLM-Providers).
 
 Radar (no Ollama):
 
@@ -192,7 +192,7 @@ async def main():
 asyncio.run(main())
 ```
 
-On `main` this always talks to Ollama. See [LLM Providers](LLM-Providers).
+By default this talks to Ollama. See [LLM Providers](LLM-Providers) for `make_llm_client()` and API providers.
 
 ### CrawlEngine
 

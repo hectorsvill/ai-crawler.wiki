@@ -39,7 +39,7 @@ sqlite3 data/crawler.db 'SELECT title, url FROM pages ORDER BY published_at DESC
 ## Pipeline
 
 1. Load seeds (YAML, or ad-hoc `--url`). Each seed is an RSS/Atom feed or an HTML index. Seeds with `require_match: true` drop feed items whose title/description do not match a topic, so off-topic articles are never fetched.
-2. Check robots.txt for the real User-Agent, then fetch each seed and collect candidate article URLs. Feed items older than `--recent-days` (default 7; `0` keeps all) are skipped.
+2. Check robots.txt for the real User-Agent, then fetch each seed and collect candidate article URLs. Feed items older than `--recent-days` (default 7; `0` keeps all) are skipped. Seeds may set `feed_only: true` to store feed entries without fetching article pages.
 3. Fetch candidates breadth-first up to `--max-depth` (1–3, default 1) and `--max-pages` (default 200; this cap does not count robots.txt fetches).
 4. Extract metadata and Markdown, apply topic tags (seed topics plus keyword matches), and upsert into the DB.
 
@@ -85,10 +85,12 @@ Page objects:
 
 Built-in tags, with patterns in `radar/topics.py`:
 
-`frontier-labs`, `open-weights`, `agents-mcp-coding`, `chips-export-controls`, `ai-security`, `war-ukraine-russia`, `war-iran-gulf`, `taiwan-pla`, `shtf`.
+`frontier-labs`, `open-weights`, `agents-mcp-coding`, `chips-export-controls`, `ai-security`, `war-ukraine-russia`, `war-iran-gulf`, `taiwan-pla`, `war-drones`, `shtf`.
+
+`war-drones` matches military UAV / FPV / Shahed / loitering-munition / USV / C-UAS language, not civilian drone-delivery or camera-drone headlines. Seeds for that topic include Defense Scoop, Breaking Defense, The War Zone, and Defense News's unmanned feed (`radar/seeds.yaml`). A militarnyi.com feed seed is marked `feed_only: true` because its `robots.txt` sets `Crawl-delay: 100`.
 
 A headline match is enough to apply a tag; body text needs two distinct pattern hits so a passing mention does not tag the page. List the patterns with `radar topics --json`.
 
 ## Politeness
 
-Radar identifies itself as `ai-crawler-radar/1.0 (+https://github.com/hectorsvill/ai-crawler)`, honors robots.txt (including `Crawl-delay`), waits at least 2 seconds plus jitter between requests to the same domain, caps concurrency at 2, and caps responses at 3 MB. Details and the contrast with the LLM crawler are on [Politeness & User-Agent](Politeness-and-User-Agent).
+Radar identifies itself as `ai-crawler-radar/1.0 (+https://github.com/hectorsvill/ai-crawler)`, honors robots.txt (including `Crawl-delay`), waits at least 2 seconds plus jitter between requests to the same domain, caps concurrency at 2, and caps responses at 3 MB. If `Crawl-delay` is above 30 seconds, radar makes only one request to that domain per run; use `feed_only: true` on the seed to store the feed and never fetch articles. Details and the contrast with the LLM crawler are on [Politeness & User-Agent](Politeness-and-User-Agent).

@@ -3,9 +3,9 @@
 An intelligent web crawler with two independent modes:
 
 1. **Radar** — a polite, deterministic topic crawler. It needs no LLM and no Ollama, and it stores pages in its own SQLite database (`data/crawler.db`).
-2. **LLM crawler** — a goal-driven crawler powered by local models through [Ollama](https://ollama.ai). It has three workflow modes: `simple`, `langgraph`, and `crewai`.
+2. **LLM crawler** — a goal-driven crawler that can run on local [Ollama](https://ollama.ai) models or on Gemini, Claude, ChatGPT, or DeepSeek. It has three workflow modes: `simple`, `langgraph`, and `crewai`.
 
-This wiki is the project documentation, checked against `main` at [`d781373`](https://github.com/hectorsvill/ai-crawler/commit/d781373f1da186ca46753921d1f3c4fdcc19d683) (the agent-ready merge). The in-repo files `README.md`, `AGENTS.md`, and `CLAUDE.md` stay in the repository so agents and a fresh clone still have them.
+This wiki is the project documentation, checked against `main` at [`e81ddcb`](https://github.com/hectorsvill/ai-crawler/commit/e81ddcbc0a9268b849cea6fb051ed7f13e63cd71) (docs-move merge; includes multi-provider support from `e287cba`). The in-repo files `README.md`, `AGENTS.md`, and `CLAUDE.md` stay in the repository so agents and a fresh clone still have them.
 
 ## Quick start
 
@@ -26,7 +26,7 @@ python main.py radar crawl --dry-run --json
 python main.py radar crawl --max-pages 50 --max-depth 1 --json
 ```
 
-The LLM crawler also needs a running Ollama server and the models named in `default_config.yaml`. Look at `llm_crawl_ready` in the `doctor` report before calling `crawl` or `research`.
+The LLM crawler needs the active provider to be ready: a running Ollama server and the models named in `default_config.yaml`, or an API key for `gemini` / `anthropic` / `openai` / `deepseek`. Look at `llm_crawl_ready` and `providers` in the `doctor` report before calling `crawl` or `research`.
 
 ```bash
 python main.py crawl \
@@ -40,7 +40,7 @@ python main.py crawl \
 - [Installation & Config](Installation-and-Config) — setup, Ollama, environment overrides
 - [CLI Reference](CLI-Reference) — commands, `--json`, exit codes, `--dry-run`, `doctor`
 - [Radar Crawler](Radar-Crawler) — no-LLM topic crawler and its SQLite database
-- [LLM Providers](LLM-Providers) — Ollama today; multi-provider work is in open PR #2
+- [LLM Providers](LLM-Providers) — Ollama, Gemini, Claude, ChatGPT, DeepSeek; model lists and token usage
 - [Agent Usage](Agent-Usage) — copy-pasteable commands for AI agents
 - [Politeness & User-Agent](Politeness-and-User-Agent) — honest UA and robots.txt
 - [Testing](Testing) — offline pytest suite
